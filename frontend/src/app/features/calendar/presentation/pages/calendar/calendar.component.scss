@@ -1,0 +1,1157 @@
+@import "./calendar-dentist-selection.scss";
+
+* {
+  box-sizing: border-box;
+}
+
+.calendar {
+  display: flex;
+  border-radius: var(--mat-sys-corner-large);
+}
+
+// Sidebar
+.sidebar {
+  border-radius: var(--mat-sys-corner-large);
+  width: 280px;
+  padding: 16px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  position: relative;
+  transition:
+    width 0.4s ease-in-out,
+    padding 0.4s ease-in-out;
+  will-change: width, padding;
+
+  // Transición suave para los elementos internos
+  > * {
+    transition:
+      opacity 0.3s ease-in-out,
+      visibility 0.3s ease-in-out;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  &.collapsed {
+    width: 0;
+    padding: 0;
+    overflow: hidden;
+
+    // Ocultar elementos internos más rápido al colapsar
+    > * {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.2s ease-in-out,
+        visibility 0.2s ease-in-out;
+    }
+  }
+}
+
+// Mini Calendar
+.mini-calendar {
+  .mini-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+
+    .month-year {
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+
+  .mini-calendar-body {
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+      margin-bottom: 4px;
+
+      .weekday {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 0;
+      }
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+
+      .day {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        font-weight: 500;
+
+        &:hover {
+          background: var(--mat-sys-surface-container);
+        }
+        &.today {
+          background: var(--mat-sys-primary);
+          color: var(--mat-sys-on-primary);
+          font-weight: 500;
+        }
+
+        &.selected {
+          background: var(--mat-sys-primary-container);
+          color: var(--mat-sys-on-primary-container);
+          font-weight: 500;
+        }
+
+        &.disabled {
+          background: var(--mat-sys-surface-container-lowest);
+          color: var(--mat-sys-on-surface-variant);
+          opacity: 0.4;
+          cursor: not-allowed;
+          pointer-events: none;
+        }
+
+        &.other-month {
+          color: var(--mat-sys-on-surface-variant) !important;
+          opacity: 0.6;
+        }
+      }
+    }
+  }
+}
+
+// Calendars Section
+.calendars-section {
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    background-color: var(--mat-sys-surface-container-low);
+    border-radius: var(--mat-sys-corner-extra-large);
+    transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      background-color: var(--mat-sys-surface-container-high);
+    }
+  }
+
+  .calendar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; // gap-2 equivalent
+    margin-top: 8px;
+
+    // Los estilos de radio-container están en _material-overrides.scss
+    .calendar-name {
+      margin-left: 8px;
+      font-size: 14px;
+    }
+  }
+}
+
+// Main Content
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 16px;
+  background: var(--mat-sys-calendar-container-background);
+  border-radius: var(--mat-sys-corner-medium);
+}
+
+// Header
+.calendar-header {
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    min-height: 64px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-center {
+    flex: 1;
+    text-align: center;
+
+    .current-date {
+      font-size: 22px;
+      font-weight: 400;
+      margin: 0;
+    }
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    .view-btn {
+      &.active {
+        background: var(--mat-sys-primary-container);
+        color: var(--mat-sys-on-primary-container);
+      }
+    }
+  }
+}
+
+// Calendar Views
+.calendar-views {
+  border-radius: var(--mat-sys-corner-large);
+  flex: 1;
+  overflow: visible;
+}
+
+// Day View
+.day-view {
+  // Loading container
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 200px);
+    gap: 16px;
+
+    .loading-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--mat-sys-on-surface-variant);
+      margin: 0;
+    }
+  }
+
+  // Contenedor con scroll
+  .day-view-container {
+    height: calc(100vh - 200px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .day-grid {
+    display: flex;
+    min-height: 100%;
+  }
+
+  .time-column {
+    width: 70px;
+    border-right: 1px solid var(--mat-sys-outline-variant);
+    flex-shrink: 0;
+    position: relative;
+
+    .time-header {
+      height: 60px;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--mat-sys-calendar-event-background) !important;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+
+      .timezone {
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    .time-slot {
+      height: 60px;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: end;
+      padding: 2px 8px;
+      position: relative;
+
+      .time-label {
+        font-size: 12px;
+        font-weight: 500;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        right: 8px;
+      }
+    }
+  }
+
+  .events-column {
+    flex: 1;
+    position: relative;
+
+    .events-header {
+      height: 60px;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--mat-sys-calendar-event-background) !important;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-size: 14px;
+      font-weight: 500;
+      gap: 12px;
+
+      .header-badges {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .day-full-badge,
+      .day-locked-badge,
+      .day-free-badge,
+      .day-holiday-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 12px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+        white-space: nowrap;
+
+        .badge-icon {
+          font-size: 14px;
+          line-height: 1;
+          flex-shrink: 0;
+        }
+
+        .badge-text {
+          line-height: 1.2;
+        }
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+        }
+      }
+    }
+
+    .events-container {
+      position: relative;
+      min-height: 1440px; // 24 hours * 60px per hour
+
+      // Grid de fondo - líneas horarias
+      .time-row {
+        height: 60px;
+        border-bottom: 1px solid var(--mat-sys-outline-variant);
+        position: relative;
+      }
+
+      // Slots dinámicos de la API
+      .api-slot {
+        position: absolute;
+        left: 8px; // Increased from 4px for better spacing
+        right: 8px; // Increased from 4px for better spacing
+        border-radius: var(--mat-sys-corner-small);
+        padding: 4px 16px; // Reduced vertical padding for better text fit
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        z-index: 10;
+        color: white !important;
+
+        &:hover {
+          transform: translateX(3px);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+          z-index: 20;
+        }
+
+        &.reserved {
+          background: var(--mat-sys-primary);
+          color: var(--mat-sys-on-primary);
+        }
+
+        &.locked {
+          background: var(--mat-sys-error);
+          color: var(--mat-sys-on-error);
+          opacity: 0.9;
+          overflow: visible; // Allow content to overflow for locked slots
+        }
+
+        &.not-available {
+          background: #9e9e9e; // Gris para NOT_AVAILABLE
+          color: white;
+          opacity: 0.9;
+          overflow: visible;
+        }
+
+        .slot-content {
+          display: flex;
+          flex-direction: column;
+          gap: 4px; // Reduced for better text fit in small slots
+          height: auto;
+          min-height: 100%;
+          overflow: visible;
+
+          .slot-title {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+          }
+
+          .slot-time {
+            font-size: 10px;
+            opacity: 0.95;
+            font-weight: 500;
+            flex-shrink: 0;
+          }
+
+          .slot-dentist {
+            font-size: 10px;
+            opacity: 0.85;
+            font-style: italic;
+            margin-top: auto;
+            flex-shrink: 0;
+          }
+
+          // Layout horizontal para horario y paciente
+          .slot-info-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+
+            .slot-time {
+              margin: 0;
+            }
+
+            .slot-patient {
+              font-size: 11px;
+              font-weight: 600;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              flex: 1;
+            }
+          }
+
+          // Layout para slots bloqueados
+          .slot-locked-content {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            height: auto;
+            min-height: 100%;
+
+            .locked-info {
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              gap: 12px;
+              width: 100%;
+              flex-wrap: wrap;
+
+              .slot-time {
+                font-size: 11px;
+                font-weight: 600;
+                opacity: 1;
+                padding: 2px 6px;
+                border-radius: 4px;
+                display: inline-block;
+                flex-shrink: 0;
+              }
+
+              .lock-type {
+                font-size: 13px;
+                font-weight: 600;
+                line-height: 1.3;
+                display: inline-block;
+                flex-shrink: 0;
+              }
+
+              .lock-observation {
+                font-size: 11px;
+                font-weight: 400;
+                opacity: 0.95;
+                font-style: italic;
+                line-height: 1.4;
+                display: inline-block;
+                flex: 1;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Week View
+.week-view {
+  // Loading container
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 200px);
+    gap: 16px;
+
+    .loading-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--mat-sys-on-surface-variant);
+      margin: 0;
+    }
+  }
+
+  // Contenedor con scroll
+  .week-table-container {
+    height: calc(100vh - 200px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .week-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--mat-sys-calendar-event-background);
+
+      tr {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+      }
+    }
+
+    tbody {
+      tr {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+      }
+    }
+
+    .week-header-row {
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+      .time-header-cell {
+        width: 70px;
+        padding: 12px 8px;
+        text-align: center;
+        border-right: 1px solid var(--mat-sys-outline-variant);
+        vertical-align: middle;
+        background: var(--mat-sys-calendar-event-background);
+      }
+
+      .day-header-cell {
+        padding: 12px 8px;
+        text-align: center;
+        border-right: 1px solid var(--mat-sys-outline-variant);
+        vertical-align: middle;
+
+        &:last-child {
+          border-right: none;
+        }
+
+        .day-info {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 100%;
+          position: relative;
+
+          // Fila horizontal para día/número y botón de acciones
+          .day-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+            margin-bottom: 4px;
+
+            .day-name-number {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+            }
+
+            // Botón de acciones inline - posicionado a la derecha
+            .week-day-actions-btn-inline {
+              position: absolute;
+              right: 4px;
+              width: 24px;
+              height: 24px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding: 0;
+            }
+          }
+
+          .day-name {
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+            line-height: 1;
+            color: var(--mat-sys-on-surface);
+          }
+
+          .day-number {
+            font-size: 16px;
+            font-weight: 600;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            line-height: 1;
+            color: var(--mat-sys-on-surface);
+          }
+
+          // Badges en vista semanal - estilos compartidos
+          .week-day-holiday-badge,
+          .week-day-full-badge,
+          .week-day-free-badge,
+          .week-day-locked-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 6px;
+            margin-top: 6px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            max-width: 90px;
+            width: fit-content;
+
+            .badge-icon {
+              font-size: 12px;
+              line-height: 1;
+              flex-shrink: 0;
+            }
+
+            .badge-text {
+              line-height: 1.2;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              font-size: 12px;
+            }
+
+            &:hover {
+              transform: translateY(-1px);
+              box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+              max-width: none;
+              white-space: normal;
+            }
+          }
+        }
+      }
+    }
+
+    .week-row {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      min-height: 40px;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+      .time-cell {
+        width: 70px;
+        padding: 8px 12px;
+        font-size: 11px;
+        font-weight: 500;
+        border-right: 1px solid var(--mat-sys-outline-variant);
+        vertical-align: top;
+        line-height: 1.2;
+      }
+
+      .day-cell {
+        position: relative;
+        padding: 0;
+        transition: background-color 0.2s ease;
+        border-right: 1px solid var(--mat-sys-outline-variant);
+        vertical-align: top;
+        min-height: 60px; // Match time slot height
+        height: 60px;
+
+        &:last-child {
+          border-right: none;
+        }
+
+        &:hover {
+          background: var(--mat-sys-surface-container);
+        }
+
+        // Slots positioned absolutely within the cell
+        .api-slot {
+          position: absolute;
+          left: 2px;
+          right: 2px;
+          border-radius: var(--mat-sys-corner-small);
+          padding: 4px 8px;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          transition: all 0.3s ease;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          overflow: hidden;
+          z-index: 10;
+          color: white !important;
+          max-width: 100%;
+
+          &:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            max-width: none;
+            width: auto;
+            min-width: 200px;
+            padding: 6px 12px;
+
+            .slot-content {
+              gap: 4px;
+
+              .slot-info-row {
+                .slot-patient {
+                  white-space: normal;
+                  max-width: 200px;
+                }
+              }
+
+              .slot-dentist {
+                white-space: normal;
+                max-width: 200px;
+              }
+
+              // Expandir contenido de slots bloqueados al hacer hover
+              .slot-locked-content {
+                .locked-info {
+                  flex-wrap: wrap;
+                  gap: 6px;
+
+                  .lock-observation {
+                    white-space: normal;
+                    max-width: 200px;
+                  }
+                }
+              }
+            }
+          }
+
+          &.reserved {
+            background: var(--mat-sys-primary);
+            color: var(--mat-sys-on-primary);
+          }
+
+          &.locked {
+            background: var(--mat-sys-error);
+            color: var(--mat-sys-on-error);
+            opacity: 0.9;
+          }
+
+          &.not-available {
+            background: #9e9e9e; // Gris para NOT_AVAILABLE
+            color: white;
+            opacity: 0.9;
+          }
+
+          .slot-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            height: 100%;
+            overflow: hidden;
+            transition: all 0.3s ease;
+
+            .slot-info-row {
+              display: flex;
+              align-items: center;
+              gap: 4px;
+              flex-shrink: 0;
+
+              .slot-time {
+                font-size: 9px;
+                opacity: 0.95;
+                font-weight: 500;
+                flex-shrink: 0;
+              }
+
+              .slot-patient {
+                font-size: 10px;
+                font-weight: 600;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                flex: 1;
+                transition: all 0.3s ease;
+              }
+            }
+
+            .slot-dentist {
+              font-size: 8px;
+              opacity: 0.85;
+              font-style: italic;
+              margin-top: auto;
+              flex-shrink: 0;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+              transition: all 0.3s ease;
+            }
+
+            // Layout para slots bloqueados en vista semanal
+            .slot-locked-content {
+              display: flex;
+              flex-direction: column;
+              gap: 2px;
+              width: 100%;
+              height: 100%;
+
+              .locked-info {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 4px;
+                width: 100%;
+                flex-wrap: nowrap;
+                transition: all 0.3s ease;
+
+                .slot-time {
+                  font-size: 9px;
+                  font-weight: 600;
+                  opacity: 1;
+                  flex-shrink: 0;
+                }
+
+                .lock-type {
+                  font-size: 10px;
+                  font-weight: 600;
+                  line-height: 1.2;
+                  flex-shrink: 0;
+                }
+
+                .lock-observation {
+                  font-size: 10px;
+                  font-weight: 400;
+                  opacity: 0.95;
+                  font-style: italic;
+                  line-height: 1.3;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  white-space: nowrap;
+                  flex: 1;
+                  transition: all 0.3s ease;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Month View
+.month-view {
+  position: relative;
+
+  // Loading container
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 200px);
+    gap: 16px;
+
+    .loading-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--mat-sys-on-surface-variant);
+      margin: 0;
+    }
+  }
+
+  .month-grid {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 200px); // ← Height fijo
+    overflow: hidden;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .month-header {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    flex-shrink: 0; // ← No se encoge
+
+    .month-day-header {
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      border-right: 1px solid var(--mat-sys-outline-variant);
+      color: var(--mat-sys-on-surface);
+      min-width: 0;
+      overflow: hidden;
+
+      &:last-child {
+        border-right: none;
+      }
+    }
+  }
+
+  .month-body {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: 1fr; // ← Las filas se distribuyen automáticamente
+    flex: 1; // ← Ocupa todo el espacio disponible
+    width: 100%;
+    overflow: hidden;
+
+    .month-day {
+      height: 100%; // ← Ocupa toda la altura de la fila
+      border-right: 1px solid var(--mat-sys-outline-variant);
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      background: var(--mat-sys-surface);
+      min-width: 0;
+      overflow: hidden;
+
+      &:nth-child(7n) {
+        border-right: none;
+      }
+
+      // Esquina superior izquierda (primer día)
+      &:first-child {
+        border-top-left-radius: var(--mat-sys-corner-large);
+      }
+
+      // Esquina superior derecha (día 7)
+      &:nth-child(7) {
+        border-top-right-radius: var(--mat-sys-corner-large);
+      }
+
+      // Esquina inferior izquierda (último día de la primera columna)
+      &:nth-last-child(-n + 7):nth-child(7n + 1) {
+        border-bottom-left-radius: var(--mat-sys-corner-large);
+      }
+
+      // Esquina inferior derecha (último día)
+      &:last-child {
+        border-bottom-right-radius: var(--mat-sys-corner-large);
+      }
+
+      &:hover {
+        background: var(--mat-sys-surface-container);
+      }
+
+      &.other-month {
+        background: var(--mat-sys-surface-container-lowest);
+        opacity: 0.6;
+
+        .day-number {
+          color: var(--mat-sys-on-surface-variant);
+        }
+      }
+
+      &.today {
+        background: var(--mat-sys-primary-container);
+
+        .day-number {
+          background: var(--mat-sys-primary);
+          color: var(--mat-sys-on-primary);
+          border-radius: 50%;
+          width: 24px;
+          height: 24px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 600;
+        }
+      }
+
+      &.selected {
+        background: var(--mat-sys-primary-container);
+        border: 2px solid var(--mat-sys-primary);
+      }
+
+      &.disabled {
+        background: var(--mat-sys-surface-container-lowest);
+        color: var(--mat-sys-on-surface-variant);
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      .day-number {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 4px;
+        line-height: 1;
+        flex-shrink: 0;
+        color: var(--mat-sys-on-surface, #000000);
+        display: block;
+        min-height: 20px;
+        padding: 2px 0;
+        opacity: 1;
+        visibility: visible;
+        text-align: left;
+        width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .day-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        margin-bottom: 6px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: 600;
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        flex-shrink: 0;
+        max-width: 100%;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+
+        &:hover {
+          transform: translateY(-2px) scale(1.05);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+          z-index: 100;
+          max-width: none; // Permitir expansión
+
+          .badge-text {
+            white-space: normal; // Permitir múltiples líneas
+            max-width: 200px; // Ancho máximo al expandir
+          }
+        }
+
+        .badge-icon {
+          font-size: 12px;
+          line-height: 1;
+          flex-shrink: 0;
+        }
+
+        .badge-text {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          line-height: 1.2;
+          transition: all 0.3s ease;
+        }
+      }
+
+      // Badge de feriado clickeable
+      .holiday-badge {
+        cursor: pointer;
+
+        &:hover {
+          transform: translateY(-2px) scale(1.05);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+        }
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .google-calendar {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .main-content {
+    height: calc(100vh - 200px);
+  }
+}
+
+// Custom scrollbar
+.events-container::-webkit-scrollbar,
+.week-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.events-container::-webkit-scrollbar-track,
+.week-body::-webkit-scrollbar-track {
+  background: var(--mat-sys-surface-container);
+}
+
+.events-container::-webkit-scrollbar-thumb,
+.week-body::-webkit-scrollbar-thumb {
+  background: var(--mat-sys-outline-variant);
+  border-radius: 3px;
+}
+
+.events-container::-webkit-scrollbar-thumb:hover,
+.week-body::-webkit-scrollbar-thumb:hover {
+  background: var(--mat-sys-outline);
+}

@@ -1,0 +1,26 @@
+// ========================================
+// Estilos Globales de la Aplicación
+// ========================================
+
+// Custom Theming for Angular Material
+@use "@angular/material" as mat;
+@use "tailwindcss";
+@import "./app/themes/themes.css";
+
+// Importar módulos de estilos
+@import "styles/scrollbar";
+@import "styles/utilities";
+@import "styles/components";
+@import "styles/animations";
+@import "styles/material-overrides";
+
+// ========================================
+// Estilos Base del Body
+// ========================================
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: var(--mat-sys-background);
+  color: var(--mat-sys-on-background);
+}
